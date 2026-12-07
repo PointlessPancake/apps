@@ -314,7 +314,9 @@ words:
   - languagetool
   - lapi
   - laravel
+  - lasuite
   - lazylibrarian
+  - lbheartbeat
   - ldaps
   - legejo
   - lessac
@@ -656,6 +658,7 @@ words:
   - subquestions
   - subsimail
   - suggestarr
+  - suitenumerique
   - supervisord
   - swiparr
   - syncthing
