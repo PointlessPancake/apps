@@ -1,0 +1,50 @@
+resources:
+  limits:
+    cpus: 2.0
+    memory: 4096
+
+TZ: Etc/UTC
+
+run_as:
+  user: 568
+  group: 568
+
+drive:
+  postgres_image_selector: postgres_18_image
+  db_password: drive
+  redis_password: drive
+  secret_key: this-is-a-ci-only-secret-key-that-is-at-least-50-characters-long
+  public_url: https://drive.example.com
+  s3:
+    # Resolvable in CI so nginx can start; never contacted during the test
+    endpoint_url: https://s3.amazonaws.com
+    bucket_name: drive-media-storage
+    region_name: ""
+    access_key_id: drive
+    secret_access_key: drive-secret
+  oidc:
+    client_id: drive
+    client_secret: drive-secret
+    authorization_endpoint: https://auth.example.com/authorize
+    token_endpoint: https://auth.example.com/token
+    userinfo_endpoint: https://auth.example.com/userinfo
+    jwks_uri: https://auth.example.com/jwks
+    end_session_endpoint: ""
+  additional_envs: []
+
+network:
+  host_network: false
+  web_port:
+    bind_mode: published
+    port_number: 8080
+
+ix_volumes:
+  postgres_data: /opt/tests/mnt/lasuite-drive/postgres-data
+
+storage:
+  postgres_data:
+    type: ix_volume
+    ix_volume_config:
+      dataset_name: postgres_data
+      create_host_path: true
+  additional_storage: []
