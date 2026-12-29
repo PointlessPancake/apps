@@ -1,0 +1,47 @@
+images:
+  image:
+    repository: ghcr.io/typetype-video/typetype
+    tag: "1.24.1@sha256:6e68f0482a7b26126c527f7be7a6860ab73c3d7e663fe342c0e7cfcdb5ceefc0"
+  server_image:
+    repository: ghcr.io/typetype-video/typetype-server-go
+    tag: "1.24.1@sha256:9263b8d99c5610f925c8c2c4d674aa4619e708a1aeb230e55be061552e7739c7"
+  downloader_image:
+    repository: ghcr.io/typetype-video/typetype-downloader
+    tag: "1.24.1@sha256:2be7a97f8d16481f2e16e1b8103165315f097d270bab03b685e820cfdd6548dd"
+  token_image:
+    repository: ghcr.io/typetype-video/typetype-token
+    tag: "1.24.1@sha256:5f2caa09bd597bba0fa5b9ddfe3ca46c9a169c350e4e171e5f1cfbcfc88b3b1d"
+  garage_image:
+    repository: dxflrs/garage
+    tag: "v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013"
+  valkey_image:
+    repository: ghcr.io/valkey-io/valkey
+    tag: "9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91"
+  postgres_18_image:
+    repository: postgres
+    tag: "18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579"
+  postgres_upgrade_image:
+    repository: ghcr.io/truenas/containers/postgres-upgrade
+    tag: "1.3.2@sha256:1c6f2b7841f55dfcfeee65dcf398ccd2fba58b7797ee0904a16a5c790b8b16f9"
+  container_utils_image:
+    repository: ghcr.io/truenas/containers/container-utils
+    tag: "1.1.2@sha256:6ddfdc314af9d18cfacb836ad266ef0ed91fecaa3686b20be72e464972860c08"
+
+consts:
+  web_container_name: typetype
+  server_container_name: server
+  downloader_container_name: downloader
+  token_container_name: token
+  postgres_container_name: postgres
+  cache_container_name: valkey
+  garage_container_name: garage
+  perms_container_name: permissions
+  db_user: typetype
+  db_name: typetype
+  downloader_db_name: typetype_downloader
+  bucket: typetype-downloads
+  server_port: 8080
+  token_port: 8081
+  downloader_port: 18093
+  cache_port: 6379
+  garage_s3_port: 3900
