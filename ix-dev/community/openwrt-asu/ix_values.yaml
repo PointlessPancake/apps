@@ -1,0 +1,13 @@
+images:
+  image:
+    repository: openwrt/asu
+    tag: "latest@sha256:4507e514f72671aa2c0d94abb5b361e0ad925cec80b17b389f13d446256986e8"
+  podman_image:
+    repository: quay.io/podman/stable
+    tag: "v6.2.1"
+  redis_image:
+    repository: ghcr.io/valkey-io/valkey
+    tag: "9.2.2@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d"
+  container_utils_image:
+    repository: ghcr.io/truenas/containers/container-utils
+    tag: "1.1.2@sha256:6ddfdc314af9d18cfacb836ad266ef0ed91fecaa3686b20be72e464972860c08"
