@@ -1,0 +1,78 @@
+{% set tpl = ix_lib.base.render.Render(values) %}
+
+{% set asu_net = tpl.networks.create_internal("asu-net") %}
+{% set c1 = tpl.add_container(values.consts.asu_container_name, "image") %}
+{% set worker = tpl.add_container(values.consts.worker_container_name, "image") %}
+{% set podman = tpl.add_container(values.consts.podman_container_name, "podman_image") %}
+{% set perm_container = tpl.deps.perms(values.consts.perms_container_name) %}
+
+{% set redis_config = {
+  "password": values.asu.redis_password,
+  "volume": {"type": "temporary", "volume_config": {"volume_name": "redis-data"}},
+} %}
+{% set redis = tpl.deps.redis(values.consts.redis_container_name, "redis_image", redis_config, perm_container) %}
+{% do redis.container.add_network(asu_net) %}
+
+{% set podman_socket = "%s/podman.sock"|format(values.consts.podman_socket_dir) %}
+{% set podman_socket_volume = {"type": "temporary", "volume_config": {"volume_name": "podman-socket"}} %}
+
+{% do podman.set_user(0, 0) %}
+{% do podman.set_privileged(true) %}
+{# Remove build containers left over from the last run, and create the network ASU runs builds on #}
+{% do podman.set_command([
+  "sh", "-c",
+  "podman rm --all --force && podman network create --ignore asu-build && exec podman system service --time=0"
+]) %}
+{% do podman.healthcheck.set_custom_test(["CMD", "curl", "--silent", "--fail", "--unix-socket", podman_socket, "http://localhost/_ping"]) %}
+{% do podman.add_storage(values.consts.podman_socket_dir, podman_socket_volume) %}
+{% do podman.add_storage("/var/lib/containers", values.storage.podman_data) %}
+
+{% for c in [c1, worker] %}
+  {% do c.add_network(asu_net) %}
+  {% do c.depends.add_dependency(values.consts.redis_container_name, "service_healthy") %}
+  {% do c.environment.add_env("REDIS_URL", redis.get_url("redis")) %}
+  {% do c.environment.add_env("PUBLIC_PATH", "/public") %}
+  {% do c.environment.add_user_envs(values.asu.additional_envs) %}
+  {% do c.add_storage("/public", values.storage.public) %}
+{% endfor %}
+
+{# Worker. The Podman socket is only accessible to root #}
+{% do worker.set_user(0, 0) %}
+{% do worker.add_caps(["DAC_OVERRIDE"]) %}
+{% do worker.depends.add_dependency(values.consts.podman_container_name, "service_healthy") %}
+{% do worker.healthcheck.disable() %}
+{# ASU only looks for the socket at this path #}
+{% do worker.set_command([
+  "sh", "-c",
+  "ln -sf %s /var/podman.sock && exec /app/.venv/bin/rqworker --logging_level INFO"|format(podman_socket)
+]) %}
+{% do worker.add_storage(values.consts.podman_socket_dir, podman_socket_volume) %}
+
+{# Server. LuCI calls it from the browser, but ASU leaves the CORS headers to a reverse proxy #}
+{% set cors_app %}
+from asu.main import app
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+{% endset %}
+{% do c1.set_user(values.run_as.user, values.run_as.group) %}
+{% do c1.configs.add("cors_app", cors_app, "/app/cors_app.py") %}
+{# The empty host makes uvicorn listen on both IPv4 and IPv6 #}
+{% do c1.set_command([
+  "/app/.venv/bin/uvicorn", "--host", "", "--port", values.network.web_port.port_number, "cors_app:app"
+]) %}
+{% do c1.healthcheck.set_test("http", {"port": values.network.web_port.port_number}) %}
+{% do c1.add_port(values.network.web_port) %}
+
+{% do perm_container.add_or_skip_action("public", values.storage.public, {"uid": values.run_as.user, "gid": values.run_as.group, "mode": "check"}) %}
+{% if perm_container.has_actions() %}
+  {% do perm_container.activate() %}
+  {% for c in [c1, worker, redis.container] %}
+    {% do c.depends.add_dependency(values.consts.perms_container_name, "service_completed_successfully") %}
+  {% endfor %}
+{% endif %}
+
+{% do tpl.portals.add(values.network.web_port) %}
+{% do tpl.notes.declare_risk("privileged") %}
+
+{{ tpl.render() | tojson }}
