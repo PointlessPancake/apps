@@ -1,0 +1,27 @@
+app_version: latest
+capabilities: []
+categories:
+- networking
+changelog_url: https://github.com/openwrt/asu/commits/main
+date_added: '2026-12-30'
+description: OpenWRT ASU (Attended SysUpgrade) builds custom OpenWrt firmware images on demand.
+home: https://github.com/openwrt/asu
+host_mounts: []
+icon: https://media.sys.truenas.net/apps/openwrt-asu/icons/icon.png
+keywords:
+- network
+lib_version: 2.3.25
+lib_version_hash: ''
+maintainers:
+- email: dev@truenas.com
+  name: truenas
+  url: https://www.truenas.com/
+name: openwrt-asu
+run_as_context: []
+screenshots: []
+sources:
+- https://github.com/openwrt/asu
+- https://hub.docker.com/r/openwrt/asu
+title: OpenWRT ASU
+train: community
+version: 1.0.0
